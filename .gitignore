@@ -1,7 +1,15 @@
 # build
 build/
+cmake-build-*/
 *.o
+*.obj
 *.d
+*.a
+*.exe
+
+# IDE (CLion / VS Code)
+.idea/
+.vscode/
 
 # gerados (podem ser recriados com a seed fixa do gerador)
 data/instances/*

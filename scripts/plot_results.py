@@ -1,4 +1,4 @@
-"""Lê os CSVs de results/ e gera gráficos em assets/charts/.
+"""Lê os CSVs de results/ e gera gráficos em assets/graficos.
 
 Formato esperado do CSV (gerado pelo benchmark em C++):
     n,densidade,instancia,heuristica,num_cores,tempo_ms
