@@ -10,6 +10,7 @@
 #include "core/Coloring.hpp"
 #include "core/Validator.hpp"
 #include "generator/RandomGraph.hpp"
+#include "heuristics/Dsatur.hpp"
 #include "heuristics/Greedy.hpp"
 #include "heuristics/WelshPowell.hpp"
 #include "io/CsvWriter.hpp"
@@ -48,7 +49,7 @@ void testarValidator() {
     std::cout << "  OK\n";
 }
 
-// Executa Gulosa e WelshPowell em um grafo conhecido e valida resultado e número de cores
+// Executa Gulosa, WelshPowell e DSATUR em um grafo conhecido e valida resultado e número de cores
 void testarCaso(const std::string& descricao,
                 int n,
                 const std::vector<std::pair<int, int>>& arestas,
@@ -66,6 +67,12 @@ void testarCaso(const std::string& descricao,
     verificarIntervaloCores(resWP, n);
     assert(Validator::validaColoracao(n, mat, resWP));
     assert(resWP.num_cores == coresEsperadasWP);
+
+    // Em todos os casos testados aqui, o DSATUR usa o mesmo numero de cores do Welsh-Powell
+    Coloring resDsatur = dsatur(mat, n);
+    verificarIntervaloCores(resDsatur, n);
+    assert(Validator::validaColoracao(n, mat, resDsatur));
+    assert(resDsatur.num_cores == coresEsperadasWP);
 
     std::cout << "  OK\n";
 }
@@ -92,6 +99,12 @@ int main() {
     testarCaso("Grafo sem arestas (n = 4)", 4, {}, 1, 1);
 
     testarCaso("Grafo vazio (n = 0)", 0, {}, 0, 0);
+
+    // Grafo de exemplo do slide DSATUR (vertices 1..8 do slide = 0..7 aqui).
+    // O numero cromatico e 3, mas as tres heuristicas usam 4 cores
+    testarCaso("Exemplo do slide DSATUR (otimo = 3, heuristicas = 4)", 8,
+               {{0, 1}, {0, 2}, {0, 3}, {0, 4}, {1, 2}, {1, 3}, {1, 5},
+                {4, 6}, {4, 7}, {5, 6}, {5, 7}, {6, 7}}, 4, 4);
 
     // Verifica Benchmark::medirTempo e Benchmark::calcularMedia
     std::cout << "[Teste] Benchmark (medirTempo e calcularMedia)...\n";
@@ -139,6 +152,7 @@ int main() {
     // Coloração valida sobre grafo gerado aleatoriamente
     assert(Validator::validaColoracao(20, g1, greedy(g1, 20)));
     assert(Validator::validaColoracao(20, g1, welshPowell(g1, 20)));
+    assert(Validator::validaColoracao(20, g1, dsatur(g1, 20)));
     std::cout << "  OK\n";
 
     // Verifica CsvWriter (RAII streaming + metodos estaticos)
