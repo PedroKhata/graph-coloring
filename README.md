@@ -11,13 +11,13 @@ Trabalho de Teoria e Aplicação em Grafos (C++): comparação de três heuríst
 - `src/core/Validator.hpp/.cpp` — `Validator::validaColoracao(...)`, verifica se vértices adjacentes não compartilham a mesma cor.
 - `src/heuristics/Greedy.hpp/.cpp` — `greedy(mat, n)`, heurística sequencial gulosa com lista de adjacência auxiliar.
 - `src/heuristics/WelshPowell.hpp/.cpp` — `welshPowell(mat, n)`, ordenação decrescente de vértices por grau (Quicksort) e atribuição de cores.
+- `src/heuristics/Dsatur.hpp/.cpp` — `dsatur(mat, n)`, escolhe a cada passo o vértice de maior saturação (empate: maior grau no subgrafo não colorido); tempo $O(n^2)$.
 - `src/generator/RandomGraph.hpp/.cpp` — gerador `std::mt19937` com seed fixa (`gerar`, `seedParaInstancia`, `ehCompleto`, `calcularDensidade`), garantindo grafos simples, não orientados e não completos para `n >= 2`.
 - `src/benchmark/Benchmark.hpp/.cpp` — cronometragem em microssegundos convertida para `ms` (`double`), validação automática via `Validator`, exibição formatada (`exibirResultado`) e cálculo da média aritmética (`calcularMedia` → `BenchmarkSummary`).
 - `src/io/CsvWriter.hpp/.cpp` — escrita incremental via RAII (`CsvWriter::escrever`) com criação automática de diretórios e locale `"C"` (ponto decimal), além dos atalhos estáticos `escreverResultados` e `escreverResumo`.
-- `tests/test_main.cpp` — suíte de testes unitários cobrindo `Validator`, `Greedy`, `WelshPowell`, `Benchmark`, `RandomGraph` e `CsvWriter` (`K3`, `C4`, `C5`, `P4` e casos de borda).
+- `tests/test_main.cpp` — suíte de testes unitários cobrindo `Validator`, `Greedy`, `WelshPowell`, `DSATUR`, `Benchmark`, `RandomGraph` e `CsvWriter` (`K3`, `C4`, `C5`, `P4` e casos de borda).
 
 ### Pendente
-- [ ] `src/heuristics/Dsatur.hpp/.cpp` — implementar DSATUR.
 - [ ] `src/main.cpp` — executar o experimento completo (múltiplas dimensões, 10 instâncias por grupo e exportação para `results/`).
 - [ ] `src/io/GraphIO.hpp/.cpp` e `data/practical_case/` — leitura e execução do caso prático.
 - [ ] `scripts/plot_results.py` — geração dos gráficos e tabelas em `assets/graficos/`.
@@ -29,10 +29,10 @@ Trabalho de Teoria e Aplicação em Grafos (C++): comparação de três heuríst
 
 ## Integração
 
-Para integrar novas heurísticas (como **DSATUR**) ao `Benchmark`, basta seguir a assinatura `HeuristicFn` definida em `src/benchmark/Benchmark.hpp` (matriz de adjacência `0`/`1`, não orientada e sem laços):
+Para integrar novas heurísticas ao `Benchmark`, basta seguir a assinatura `HeuristicFn` definida em `src/benchmark/Benchmark.hpp` (matriz de adjacência `0`/`1`, não orientada e sem laços):
 
 ```cpp
-Coloring dsatur(std::vector<std::vector<int>>& mat, int n);
+Coloring minhaHeuristica(std::vector<std::vector<int>>& mat, int n);
 ```
 
 ### Formato dos CSVs gerados (`CsvWriter`)
@@ -78,7 +78,7 @@ Exemplos:
 - **Coloração de mapa (ex.: estados do Brasil / América do Sul):** vértices = regiões, arestas = fronteira comum, cores = tintas (muito visual para a apresentação).
 - **Alocação de frequências/canais:** vértices = antenas ou roteadores próximos, arestas = interferência, cores = canais distintos.
 
-Como integrar: salve o grafo de entrada em `data/practical_case/`, leia com `GraphIO`, execute `Benchmark::medirTempo(..., verbose = true)` para `Greedy`, `WelshPowell` e `DSatur` e compare o total de cores obtido por cada uma.
+Como integrar: salve o grafo de entrada em `data/practical_case/`, leia com `GraphIO`, execute `Benchmark::medirTempo(..., verbose = true)` para `Greedy`, `WelshPowell` e `DSATUR` e compare o total de cores obtido por cada uma.
 
 ### 4. `scripts/plot_results.py` (gráficos e tabelas em Python)
 O C++ (`CsvWriter`) já exporta os dados prontos para o `pandas`:
@@ -137,7 +137,7 @@ graph-coloring/
 │   ├── heuristics/                   # uma heurística por arquivo
 │   │   ├── Greedy.hpp/.cpp           # sequencial gulosa
 │   │   ├── WelshPowell.hpp/.cpp      # Welsh-Powell
-│   │   └── Dsatur.hpp/.cpp           # DSATUR (TODO)
+│   │   └── Dsatur.hpp/.cpp           # DSATUR
 │   ├── generator/                    # grafos aleatórios (seed fixa)
 │   │   └── RandomGraph.hpp/.cpp      # gerador G(n, p) não completo
 │   ├── benchmark/                    # roda as heurísticas, mede tempo, calcula médias
