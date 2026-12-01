@@ -67,7 +67,7 @@ bool CsvWriter::escrever(const BenchmarkResult& resultado) {
              << resultado.instancia << ','
              << escaparCsv(resultado.heuristica) << ','
              << resultado.num_cores << ','
-             << std::fixed << std::setprecision(3) << resultado.tempo_ms << '\n';
+             << std::fixed << std::setprecision(6) << resultado.tempo_ms << '\n';
     arquivo_.flush();
 
     return arquivo_.good();
@@ -106,7 +106,7 @@ bool CsvWriter::escreverResumo(const std::string& caminho,
                << std::defaultfloat << resumo.densidade << ','
                << escaparCsv(resumo.heuristica) << ','
                << std::fixed << std::setprecision(2) << resumo.media_cores << ','
-               << std::fixed << std::setprecision(3) << resumo.media_tempo_ms << '\n';
+               << std::fixed << std::setprecision(6) << resumo.media_tempo_ms << '\n';
     }
     stream.flush();
 

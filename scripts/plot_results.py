@@ -27,7 +27,7 @@ def main() -> None:
         .sort_values(["n", "heuristica"])
     )
 
-    resumo.to_csv(TABLE_CSV_PATH, index=False, float_format="%.3f")
+    resumo.to_csv(TABLE_CSV_PATH, index=False, float_format="%.6f")
 
     linhas_md = [
         "| n (Vértices) | Heurística | Média de Cores | Tempo Médio (ms) |",
@@ -36,7 +36,7 @@ def main() -> None:
     for _, row in resumo.iterrows():
         linhas_md.append(
             f"| {int(row['n'])} | {row['heuristica']} | "
-            f"{row['media_cores']:.2f} | {row['media_tempo_ms']:.3f} |"
+            f"{row['media_cores']:.2f} | {row['media_tempo_ms']:.4f} |"
         )
     TABLE_MD_PATH.write_text("\n".join(linhas_md) + "\n", encoding="utf-8")
 

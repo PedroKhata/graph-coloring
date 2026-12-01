@@ -34,13 +34,12 @@ BenchmarkResult Benchmark::medirTempo(const std::string& nomeHeuristica,
                                       double densidade,
                                       int instancia,
                                       bool verbose) {
-    auto inicio = std::chrono::high_resolution_clock::now();
+    auto inicio = std::chrono::steady_clock::now();
     Coloring resultado = heuristica(mat, n);
-    auto fim = std::chrono::high_resolution_clock::now();
-
+    auto fim = std::chrono::steady_clock::now();
     auto duracao_ms = std::chrono::duration_cast<std::chrono::milliseconds>(fim - inicio);
     auto duracao_us = std::chrono::duration_cast<std::chrono::microseconds>(fim - inicio);
-    double tempo_ms = static_cast<double>(duracao_us.count()) / 1000.0;
+    double tempo_ms = std::chrono::duration<double, std::milli>(fim - inicio).count();
 
     bool valida = Validator::validaColoracao(n, mat, resultado);
 

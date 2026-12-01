@@ -17,5 +17,11 @@ data/instances/*
 results/*
 !results/.gitkeep
 
-# python
+# Ambiente virtual Python
+.venv/
+venv/
+env/
+
+# Cache do Python
 __pycache__/
+*.pyc

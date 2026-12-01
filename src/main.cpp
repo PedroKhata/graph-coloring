@@ -9,6 +9,7 @@
 #include "heuristics/Greedy.hpp"
 #include "heuristics/WelshPowell.hpp"
 #include "io/CsvWriter.hpp"
+#include "heuristics/Dsatur.hpp"
 
 void executarCasoPratico(const std::vector<std::pair<std::string, HeuristicFn>>& heuristicas) {
     std::cout << "\n========================================\n";
@@ -68,20 +69,23 @@ void executarCasoPratico(const std::vector<std::pair<std::string, HeuristicFn>>&
 }
 
 int main() {
-    const std::vector<int> dimensoes = {50, 100, 200, 300, 400, 500};
+    const std::vector<int> dimensoes = {10, 50, 100, 250, 500, 1000, 2000};
     const double densidade = 0.5;
     const int numInstancias = 10;
 
     std::vector<std::pair<std::string, HeuristicFn>> heuristicas = {
         {"Greedy", greedy},
-        {"WelshPowell", welshPowell}
+        {"WelshPowell", welshPowell},
+        {"DSATUR", dsatur}
     };
 
     std::vector<BenchmarkResult> todosResultados;
     std::vector<BenchmarkSummary> todosResumos;
+    bool houveInvalida = false;
 
     std::cout << "Iniciando benchmark (" << numInstancias
-              << " instancias por dimensao, densidade = " << densidade << ")...\n\n";
+              << " instancias por dimensao, densidade = " << densidade
+              << ", " << heuristicas.size() << " heuristicas)...\n\n";
 
     for (int n : dimensoes) {
         std::cout << "Executando n = " << n << "...\n";
@@ -92,6 +96,7 @@ int main() {
             unsigned int seed = RandomGraph::seedParaInstancia(n, densidade, inst);
             auto grafo = RandomGraph::gerar(n, densidade, seed);
 
+            // As três heurísticas rodam sobre o mesmo grafo
             for (size_t h = 0; h < heuristicas.size(); ++h) {
                 const auto& [nome, fn] = heuristicas[h];
 
@@ -100,6 +105,7 @@ int main() {
                 );
 
                 if (!res.valida) {
+                    houveInvalida = true;
                     std::cerr << "[ERRO] Coloracao invalida em " << nome
                               << " (n=" << n << ", instancia=" << inst << ")\n";
                 }
@@ -133,5 +139,5 @@ int main() {
 
     executarCasoPratico(heuristicas);
 
-    return 0;
+    return houveInvalida ? 1 : 0;
 }
