@@ -8,6 +8,7 @@
 #include "generator/RandomGraph.hpp"
 #include "heuristics/Greedy.hpp"
 #include "heuristics/WelshPowell.hpp"
+#include "heuristics/Dsatur.hpp"
 #include "io/CsvWriter.hpp"
 
 void executarCasoPratico(const std::vector<std::pair<std::string, HeuristicFn>>& heuristicas) {
@@ -74,7 +75,8 @@ int main() {
 
     std::vector<std::pair<std::string, HeuristicFn>> heuristicas = {
         {"Greedy", greedy},
-        {"WelshPowell", welshPowell}
+        {"WelshPowell", welshPowell},
+        {"Dsatur", dsatur}
     };
 
     std::vector<BenchmarkResult> todosResultados;
