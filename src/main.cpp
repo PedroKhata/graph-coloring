@@ -87,6 +87,17 @@ int main() {
               << " instancias por dimensao, densidade = " << densidade
               << ", " << heuristicas.size() << " heuristicas)...\n\n";
 
+    // Aquecimento para estabilizar caches, alocador e clock da CPU
+    auto grafoWarmup = RandomGraph::gerar(100, densidade, 12345);
+    volatile int descarte = 0;
+    for (int w = 0; w < 5; ++w) {
+        for (const auto& [nome, fn] : heuristicas) {
+            Coloring resWarmup = fn(grafoWarmup, 100);
+            descarte += resWarmup.num_cores;
+        }
+    }
+    (void)descarte;
+
     for (int n : dimensoes) {
         std::cout << "Executando n = " << n << "...\n";
 

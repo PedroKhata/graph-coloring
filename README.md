@@ -1,28 +1,31 @@
 # Coloração em Grafos
 
-Trabalho de Teoria e Aplicação em Grafos (C++17): implementação e análise comparativa de três heurísticas de coloração de vértices (**Sequencial Gulosa / Greedy**, **Welsh-Powell** e **DSATUR**) em grafos não completos e não orientados, avaliando a qualidade da solução (número de cores) e o esforço computacional (tempo de execução), além da aplicação a um caso prático de alocação de horários de disciplinas.
+Trabalho computacional da disciplina **Teoria e Aplicação em Grafos** (Departamento de Computação — **UFPI**, Prof. Dr. Antonio Costa de Oliveira), desenvolvido em **C++17** e **Python**. O projeto implementa, valida e compara três heurísticas construtivas clássicas de coloração própria de vértices (**Sequencial Gulosa / Greedy**, **Welsh-Powell** e **DSATUR**) em grafos simples, não orientados e estritamente não completos, avaliando a **qualidade da solução** (número médio de cores) e o **esforço computacional** (tempo médio de CPU), além de resolver um caso prático de **alocação de horários de disciplinas**.
 
 ---
 
-## Status do Projeto
+## Equipe
 
-### Implementado
-- `src/main.cpp` — ponto de entrada principal: executa o benchmark completo nas dimensões $n \in \{10, 50, 100, 250, 500, 1000, 2000\}$ com densidade $0{,}5$ e $10$ instâncias por dimensão, valida as colorações, exporta os CSVs e executa o caso prático de **Alocação de Disciplinas** ($8$ disciplinas e $14$ conflitos).
-- `src/core/Coloring.hpp` — `struct Coloring { std::vector<int> cor; int num_cores; };`, tipo de retorno padronizado de todas as heurísticas.
-- `src/core/Validator.hpp/.cpp` — `Validator::validaColoracao(...)`, verifica se todos os vértices foram coloridos, se vértices adjacentes não compartilham a mesma cor e se `num_cores` é consistente.
-- `src/heuristics/Greedy.hpp/.cpp` — `greedy(mat, n)`, heurística sequencial gulosa com lista de vizinhos auxiliar e vetor de cores bloqueadas.
-- `src/heuristics/WelshPowell.hpp/.cpp` — `welshPowell(mat, n)`, ordenação decrescente de vértices por grau (Quicksort) e coloração por classes de cor.
-- `src/heuristics/Dsatur.hpp/.cpp` — `dsatur(mat, n)`, escolha dinâmica do vértice não colorido de maior grau de saturação (desempate pelo maior grau no subgrafo não colorido); complexidade $O(n^2)$.
-- `src/generator/RandomGraph.hpp/.cpp` — gerador aleatório $G(n, p)$ baseado em `std::mt19937` com sementes determinísticas (`std::seed_seq`), garantindo grafos simples, não orientados e estritamente não completos para $n \ge 2$.
-- `src/benchmark/Benchmark.hpp/.cpp` — medição isolada do tempo de execução das heurísticas (`std::chrono::steady_clock`, em milissegundos), validação automática via `Validator` e cálculo da média aritmética por grupo de instâncias (`BenchmarkSummary`).
-- `src/io/CsvWriter.hpp/.cpp` — escrita incremental e em lote via RAII com criação automática de diretórios e formatação numérica padrão (`std::locale::classic()`).
-- `tests/test_main.cpp` — suíte de testes unitários cobrindo `Validator`, casos conhecidos (`K3`, `C4`, `C5`, `P4`, exemplo do slide DSATUR e grafo coroa), propriedades em grafos aleatórios, `Benchmark`, `RandomGraph` e `CsvWriter`.
-- `scripts/plot_results.py` — leitura de `results/benchmark_resultados.csv`, agregação das médias por `(n, heuristica)`, geração das tabelas resumo (`results/tabela_resumo.csv` e `results/tabela_resumo.md`) e plotagem dos gráficos em `assets/graficos/`.
+- **Emanuel Mendes Cardoso**
+- **Filipe Oliveira Aguiar**
+- **Hudson Iago Castro Rego**
+- **João Pedro Oliveira**
 
-### Pendente
-- [ ] `assets/relatorio/` — finalização do relatório técnico em LaTeX.
-- [ ] `assets/slides/` — preparação da apresentação do trabalho em sala de aula.
-- [ ] Remoção dos *stubs* não utilizados (`src/core/Graph.hpp/.cpp` e `src/io/GraphIO.hpp/.cpp`).
+---
+
+## Arquitetura e Módulos Implementados
+
+- `src/main.cpp` — ponto de entrada principal: executa a rotina de aquecimento (*warm-up*) da CPU/cache, roda o benchmark nas dimensões $n \in \{10, 50, 100, 250, 500, 1000, 2000\}$ com densidade $p = 0{,}5$ e $10$ instâncias por dimensão ($210$ execuções), valida todas as colorações, exporta os CSVs e executa o caso prático de **Alocação de Disciplinas** ($8$ disciplinas e $14$ conflitos).
+- `src/core/Coloring.hpp` — `struct Coloring { std::vector<int> cor; int num_cores; };`, estrutura de retorno padronizada de todas as heurísticas.
+- `src/core/Validator.hpp/.cpp` — `Validator::validaColoracao(...)`, verifica formalmente em $O(n^2)$ se todos os vértices foram coloridos, se vértices adjacentes possuem cores distintas e se `num_cores` é consistente.
+- `src/heuristics/Greedy.hpp/.cpp` — `greedy(mat, n)`, heurística sequencial gulosa com conversão prévia para lista de vizinhos e vetor auxiliar de cores proibidas em $O(1)$.
+- `src/heuristics/WelshPowell.hpp/.cpp` — `welshPowell(mat, n)`, ordenação decrescente dos vértices por grau via *Quicksort* e preenchimento orientado a classes de cor.
+- `src/heuristics/Dsatur.hpp/.cpp` — `dsatur(mat, n)`, escolha dinâmica do vértice não colorido de maior grau de saturação (com desempate pelo maior grau no subgrafo não colorido) em $O(n^2)$.
+- `src/generator/RandomGraph.hpp/.cpp` — gerador aleatório $G(n, p)$ baseado em `std::mt19937` com sementes determinísticas (`std::seed_seq`), garantindo grafos simples, não orientados e estritamente não completos ($m < \binom{n}{2}$) para $n \ge 2$.
+- `src/benchmark/Benchmark.hpp/.cpp` — cronometragem isolada das heurísticas (`std::chrono::steady_clock`, em milissegundos), validação automática via `Validator` e consolidação das médias aritméticas (`BenchmarkSummary`).
+- `src/io/CsvWriter.hpp/.cpp` — escrita incremental e em lote via RAII com criação automática de diretórios e formatação numérica padronizada (`std::locale::classic()`).
+- `tests/test_main.cpp` — suíte de testes unitários cobrindo `Validator`, grafos canônicos ($K_3$, $C_4$, $C_5$, $P_4$, exemplo clássico de DSATUR e grafo coroa), invariantes em grafos aleatórios ($\text{cores} \le \Delta(G) + 1$), `Benchmark`, `RandomGraph` e `CsvWriter`.
+- `scripts/plot_results.py` — pós-processamento de `results/benchmark_resultados.csv` com `pandas` e `matplotlib`, gerando as tabelas consolidadas (`results/tabela_resumo.csv` e `results/tabela_resumo.md`) e os gráficos em 300 DPI (tempo médio em **escala log-log** e média de cores em escala linear).
 
 > **Nota de arquitetura:** Todos os módulos operam diretamente sobre matrizes de adjacência simétricas `std::vector<std::vector<int>>` (`0`/`1`, sem laços) e `int n`, dispensando estruturas de objeto para o grafo e leitura externa de arquivos.
 
@@ -33,21 +36,18 @@ Trabalho de Teoria e Aplicação em Grafos (C++17): implementação e análise c
 ### Com Make
 ```bash
 make          # compila o projeto em build/coloring
-make run      # executa o benchmark e o caso prático
+make run      # executa o benchmark (com warm-up) e o caso prático
 make test     # compila e executa a suíte de testes unitários
 make plots    # gera os gráficos e tabelas resumo via Python
 make clean    # remove os binários compilados
-
 ```
 
 ### Com CMake
-
 ```bash
 cmake -S . -B build/cmake -DCMAKE_BUILD_TYPE=Release
 cmake --build build/cmake
 ./build/cmake/coloring
 ctest --test-dir build/cmake --output-on-failure
-
 ```
 
 > **Recomendação:** Para medições de desempenho consistentes, compile sempre com otimizações ativadas (`-O2` no `Makefile` ou `-DCMAKE_BUILD_TYPE=Release` no CMake).
@@ -57,9 +57,9 @@ ctest --test-dir build/cmake --output-on-failure
 ## Fluxo de Dados e Saídas
 
 ```text
-RandomGraph (seed fixa) ──► Benchmark (Greedy, WelshPowell, DSATUR) ──► CsvWriter
-                                                                            │
-        ┌───────────────────────────────────────────────────────────────────┘
+RandomGraph (seed fixa) ──► Warm-up ──► Benchmark (Greedy, WelshPowell, DSATUR) ──► CsvWriter
+                                                                                        │
+        ┌───────────────────────────────────────────────────────────────────────────────┘
         ▼
 results/benchmark_resultados.csv
 results/benchmark_resumo.csv
@@ -67,16 +67,13 @@ results/benchmark_resumo.csv
         ▼  (python3 scripts/plot_results.py)
 results/tabela_resumo.csv
 results/tabela_resumo.md
-assets/graficos/tempo_medio_por_n.png
-assets/graficos/cores_medias_por_n.png
-
+assets/graficos/tempo_medio_por_n.png   (escala log-log)
+assets/graficos/cores_medias_por_n.png  (escala linear)
 ```
 
-### Dependências para Gráficos
-
+### Dependências para os Gráficos
 ```bash
 pip install pandas matplotlib
-
 ```
 
 ---
@@ -91,11 +88,10 @@ graph-coloring/
 ├── .gitignore
 │
 ├── src/                              # código-fonte (C++17)
-│   ├── main.cpp                      # benchmark experimental e caso prático
+│   ├── main.cpp                      # warm-up, benchmark experimental e caso prático
 │   ├── core/                         # estruturas base e validador
 │   │   ├── Coloring.hpp              # struct Coloring
-│   │   ├── Validator.hpp/.cpp        # Validator::validaColoracao
-│   │   └── Graph.hpp/.cpp            # stub não utilizado (a remover)
+│   │   └── Validator.hpp/.cpp        # Validator::validaColoracao
 │   ├── heuristics/                   # implementação das heurísticas
 │   │   ├── Greedy.hpp/.cpp           # sequencial gulosa
 │   │   ├── WelshPowell.hpp/.cpp      # Welsh-Powell (Quicksort por grau)
@@ -105,8 +101,7 @@ graph-coloring/
 │   ├── benchmark/                    # cronometragem e médias
 │   │   └── Benchmark.hpp/.cpp        # Benchmark::medirTempo e calcularMedia
 │   └── io/                           # persistência de resultados
-│       ├── CsvWriter.hpp/.cpp        # exportação de CSVs
-│       └── GraphIO.hpp/.cpp          # stub não utilizado (a remover)
+│       └── CsvWriter.hpp/.cpp        # exportação de CSVs via RAII
 │
 ├── tests/                            # testes unitários
 │   └── test_main.cpp                 # validação de algoritmos e módulos
@@ -121,8 +116,7 @@ graph-coloring/
 │   └── plot_results.py               # geração de tabelas e gráficos (300 DPI)
 │
 └── assets/
-    ├── relatorio/                    # relatório técnico
-    ├── graficos/                     # gráficos PNG (tempo e cores por n)
-    └── slides/                       # apresentação do trabalho
-
+    ├── relatorio/                    # relatório técnico em LaTeX
+    ├── graficos/                     # gráficos PNG (tempo log-log e cores por n)
+    └── slides/                       # apresentação do trabalho em LaTeX (Beamer)
 ```
